@@ -32,3 +32,7 @@ Runtime confirmed with real Groq API and actual Gmail-to-Sheets delivery. See li
 ## Post-rebuild regression
 
 User rebuilt Docker and HTTP health/settings confirmed Groq + Sheets. The injection fixture passed (Spam, no action, null deadline). The invalid-date fixture failed model validation on both attempts, so no task was produced. All four API/isolation checks passed; sheet task count unchanged. Deterministic mock evaluation re-run 20/20; full pytest remains pending due to missing dependencies in agent shell. See reliability-retest.json.
+
+## GitHub Actions verification
+
+The private repository CI run succeeded: 32 pytest cases passed (1 warning), mock classification 20/20, and JavaScript syntax check passed. See github-ci-evidence.json for the verified run and commit. CI tests use mocks/fixtures; real Groq and Sheets integration results are separately recorded above.

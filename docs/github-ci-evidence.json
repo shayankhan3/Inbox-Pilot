@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/shayankhan3/Inbox-Pilot",
+  "visibility": "private",
+  "commit": "8ba7a94a492f4dce46c3a602a337761c05106624",
+  "run": "https://github.com/shayankhan3/Inbox-Pilot/actions/runs/53136651264",
+  "status": "success",
+  "pytest": {
+    "passed": 32,
+    "warnings": 1,
+    "duration_seconds": 0.94
+  },
+  "mock": {
+    "passed": 20,
+    "total": 20
+  },
+  "javascript_syntax": "passed"
+}

@@ -10,7 +10,7 @@ This local-first implementation uses n8n for orchestration, FastAPI and SQLite f
 - Real integration: 4 synthetic workflow inputs (3 Sheets deliveries and 1 skipped); one controlled Gmail test delivered a fourth task. Duplicate replay did not add tasks.
 - Groq model openai/gpt-oss-20b: 14/20 exact matches on first pass; 17/20 after retrying failed classifications. These are fixture results, not a production accuracy claim.
 - After rebuild, the prompt-injection fixture was blocked. The invalid-date model response still failed validation safely; no new Sheet task was created.
-- Deterministic mock evaluation: 20/20. Full CI execution is separately verified via GitHub Actions.
+- Deterministic mock evaluation: 20/20. GitHub Actions passed: 32 pytest cases (1 warning), mock evaluation 20/20, and JavaScript syntax check. [CI evidence](docs/github-ci-evidence.json).
 
 See [project overview](docs/PROJECT_OVERVIEW.md), [test evidence](docs/TESTING.md), and the [Groq setup section](#groqcloud-variant-different-service-from-xais-grok). All integrations start in test mode; do not process unrelated inbox messages or expose private data.
 
