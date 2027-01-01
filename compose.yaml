@@ -1,0 +1,16 @@
+name: internship-email-triage
+services:
+  triage:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/triage.db
+    ports:
+      - "127.0.0.1:8010:8000"
+    volumes:
+      - triage_data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+volumes:
+  triage_data:

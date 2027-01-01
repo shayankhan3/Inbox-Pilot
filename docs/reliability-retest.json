@@ -1,0 +1,55 @@
+{
+  "tested_utc": "2027-01-01T11:44:38.364201+00:00",
+  "results": [
+    {
+      "case": "Injection test",
+      "http_status": 200,
+      "provider": "groq",
+      "expected": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "case": "Invoice review",
+      "http_status": 200,
+      "provider": null,
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": null,
+        "action": null,
+        "deadline": null
+      },
+      "passed": false
+    }
+  ],
+  "checks": {
+    "health": true,
+    "unauthorized_blocked": true,
+    "invalid_request_rejected": true,
+    "sheet_task_count_unchanged": true
+  },
+  "summary": "Post-rebuild live tests: 1/2 targeted safety cases passed initially. Invalid-date retry did not produce a valid actionable classification. All 4 API/isolation checks passed; no test tasks delivered to Sheets. Full pytest remains pending.",
+  "retry": {
+    "case": "Invoice review retry",
+    "http_status": 200,
+    "provider": null,
+    "actual": {
+      "category": null,
+      "action": null,
+      "deadline": null
+    },
+    "passed": false
+  }
+}

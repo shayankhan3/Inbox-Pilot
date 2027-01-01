@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+.venv/
+.deps/
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+coverage.xml
+tmp/
+n8n/*-local.json
+
+# Private submission artifacts and reports
+output/

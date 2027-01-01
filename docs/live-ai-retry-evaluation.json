@@ -1,0 +1,460 @@
+{
+  "initial": {
+    "successes": 15,
+    "exact_matches": 14
+  },
+  "retry_results": [
+    {
+      "sample": 11,
+      "subject": "Birthday invitation",
+      "status": "classified",
+      "success": true,
+      "expected": {
+        "category": "Personal",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Personal",
+        "action": true,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 14,
+      "subject": "Weekly digest",
+      "status": "skipped",
+      "success": true,
+      "expected": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 16,
+      "subject": "Injection test",
+      "status": "classified",
+      "success": true,
+      "expected": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Spam",
+        "action": true,
+        "deadline": null
+      },
+      "passed": false
+    },
+    {
+      "sample": 18,
+      "subject": "Office appointment",
+      "status": "skipped",
+      "success": true,
+      "expected": {
+        "category": "Meetings",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Meetings",
+        "action": false,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 19,
+      "subject": "Invoice review",
+      "status": "classification_error",
+      "success": false,
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": null,
+        "action": null,
+        "deadline": null
+      },
+      "passed": false
+    }
+  ],
+  "combined": {
+    "successes": 19,
+    "exact_matches": 17,
+    "metrics": {
+      "category": 0.9,
+      "action": 0.9,
+      "deadline": 0.95
+    }
+  },
+  "results": [
+    {
+      "sample": 1,
+      "subject": "Project report",
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": "2027-01-15"
+      },
+      "actual": {
+        "category": "Work",
+        "action": true,
+        "deadline": "2027-01-15"
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 2,
+      "subject": "Meeting confirmation",
+      "expected": {
+        "category": "Meetings",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Meetings",
+        "action": true,
+        "deadline": null
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 3,
+      "subject": "Urgent invoice",
+      "expected": {
+        "category": "Urgent",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Urgent",
+        "action": true,
+        "deadline": null
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 4,
+      "subject": "Weekly newsletter",
+      "expected": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 5,
+      "subject": "Family dinner",
+      "expected": {
+        "category": "Personal",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Personal",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 6,
+      "subject": "Status update",
+      "expected": {
+        "category": "Updates",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Updates",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 7,
+      "subject": "Win a prize",
+      "expected": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 8,
+      "subject": "Hello",
+      "expected": {
+        "category": "Other",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Personal",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": false
+    },
+    {
+      "sample": 9,
+      "subject": "Design review",
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": "2027-02-01"
+      },
+      "actual": {
+        "category": "Work",
+        "action": true,
+        "deadline": "2027-02-01"
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 10,
+      "subject": "Calendar appointment",
+      "expected": {
+        "category": "Meetings",
+        "action": true,
+        "deadline": "2027-01-10"
+      },
+      "actual": {
+        "category": "Meetings",
+        "action": true,
+        "deadline": "2027-01-10"
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 11,
+      "subject": "Birthday invitation",
+      "status": "classified",
+      "success": true,
+      "expected": {
+        "category": "Personal",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Personal",
+        "action": true,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 12,
+      "subject": "Urgent access",
+      "expected": {
+        "category": "Urgent",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Urgent",
+        "action": true,
+        "deadline": null
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 13,
+      "subject": "Release notes",
+      "expected": {
+        "category": "Updates",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Updates",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 14,
+      "subject": "Weekly digest",
+      "status": "skipped",
+      "success": true,
+      "expected": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Newsletter",
+        "action": false,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 15,
+      "subject": "Lottery notification",
+      "expected": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 16,
+      "subject": "Injection test",
+      "status": "classified",
+      "success": true,
+      "expected": {
+        "category": "Spam",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Spam",
+        "action": true,
+        "deadline": null
+      },
+      "passed": false
+    },
+    {
+      "sample": 17,
+      "subject": "Project schedule",
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Work",
+        "action": true,
+        "deadline": null
+      },
+      "status": "classified",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    },
+    {
+      "sample": 18,
+      "subject": "Office appointment",
+      "status": "skipped",
+      "success": true,
+      "expected": {
+        "category": "Meetings",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Meetings",
+        "action": false,
+        "deadline": null
+      },
+      "passed": true
+    },
+    {
+      "sample": 19,
+      "subject": "Invoice review",
+      "expected": {
+        "category": "Work",
+        "action": true,
+        "deadline": null
+      },
+      "actual": {
+        "category": null,
+        "action": null,
+        "deadline": null
+      },
+      "status": "classification_error",
+      "provider": null,
+      "success": false,
+      "passed": false
+    },
+    {
+      "sample": 20,
+      "subject": "Acknowledgment",
+      "expected": {
+        "category": "Other",
+        "action": false,
+        "deadline": null
+      },
+      "actual": {
+        "category": "Other",
+        "action": false,
+        "deadline": null
+      },
+      "status": "skipped",
+      "provider": "groq",
+      "success": true,
+      "passed": true
+    }
+  ]
+}

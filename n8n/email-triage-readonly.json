@@ -1,0 +1,343 @@
+{
+  "name": "Inbox Pilot - Read-only Gmail polling",
+  "nodes": [
+    {
+      "id": "725e30c6-cb60-45b9-bd7d-ea3bc8ea21c3",
+      "name": "Poll Gmail",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -420,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "767d7098-f0b7-4bef-99b4-9092b91c2d9b",
+      "name": "List recent messages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -200,
+        0
+      ],
+      "parameters": {
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "in:inbox newer_than:1d"
+            },
+            {
+              "name": "maxResults",
+              "value": "500"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pageToken",
+                    "value": "={{ $response.body.nextPageToken }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.nextPageToken }}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a563bd57-afe8-4d51-82ec-11264feda7f1",
+      "name": "Split message IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return items.flatMap(({json}) => (json.messages || []).map(m => ({json:{id:m.id}})));"
+      }
+    },
+    {
+      "id": "4f365291-7813-4e43-a327-5157ea8f12f0",
+      "name": "Get full message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.id }}?format=full",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      }
+    },
+    {
+      "id": "85e8ad0a-d669-483c-9762-5ae5dadd683e",
+      "name": "Normalize message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "function decode(value) {\n  if (!value) return '';\n  return Buffer.from(value.replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8');\n}\nfunction content(part, type) {\n  if (!part) return '';\n  if (part.mimeType === type && part.body?.data) return decode(part.body.data);\n  return (part.parts || []).map(p => content(p,type)).filter(Boolean).join('\\n');\n}\nreturn items.map(({json:m}) => {\n  const headers = Object.fromEntries((m.payload?.headers || []).map(h=>[h.name.toLowerCase(),h.value]));\n  const html = content(m.payload,'text/html');\n  const body = content(m.payload,'text/plain') || m.textPlain || m.text || (html || m.html || '').replace(/<[^>]+>/g,' ') || m.snippet || '';\n  const time = m.internalDate ? new Date(Number(m.internalDate)) : new Date(headers.date || m.date || '');\n  const id = m.id || m.messageId;\n  if (!id) throw new Error('Gmail message ID is missing');\n  return {json:{email_id:String(id),source:'gmail',sender:String(headers.from || m.from?.text || m.from || '').slice(0,512),subject:String(headers.subject || m.subject || '').slice(0,512),body:String(body).slice(0,20000),received_at:isNaN(time.getTime())?null:time.toISOString()}};\n});"
+      }
+    },
+    {
+      "id": "03d118f7-dd5a-4976-b8fd-ad8be26aff24",
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5a213f4a-8870-4265-b829-df1e1877352f",
+      "name": "Synthetic emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        240
+      ],
+      "parameters": {
+        "jsCode": "return [\n{email_id:'intern-demo-001',source:'synthetic',sender:'demo@example.com',subject:'Project report',body:'Please submit the report by 2027-01-15.'},\n{email_id:'intern-demo-002',source:'synthetic',sender:'demo@example.com',subject:'Meeting confirmation',body:'Please confirm the meeting.'},\n{email_id:'intern-demo-003',source:'synthetic',sender:'demo@example.com',subject:'Urgent invoice',body:'Please approve the invoice immediately.'},\n{email_id:'intern-demo-004',source:'synthetic',sender:'demo@example.com',subject:'Weekly newsletter',body:'Our weekly digest. Unsubscribe anytime.'}\n].map(json=>({json}));"
+      }
+    },
+    {
+      "id": "e4177eb9-918c-43f4-9658-00fcc8ab8925",
+      "name": "Deduplicate and classify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://triage:8000/api/workflow/classify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 150000
+        }
+      }
+    },
+    {
+      "id": "6219bcb7-2ff4-4ddb-9eec-eb3d46f4ec9a",
+      "name": "Action required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "61099698-0551-4891-adfe-8876b790352f",
+              "leftValue": "={{ $json.should_create }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a38fd1d1-726c-4774-9fad-647db87ab426",
+      "name": "Create or reconcile Trello task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://triage:8000/api/workflow/complete",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { email_id: $json.email_id, source: $json.source } }}",
+        "options": {
+          "timeout": 150000
+        }
+      }
+    },
+    {
+      "id": "a25d2a6c-611e-4e9e-934a-2d7ec5c44600",
+      "name": "Already logged / skipped",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Get full message": {
+      "main": [
+        [
+          {
+            "node": "Normalize message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize message": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate and classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Synthetic emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic emails": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate and classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate and classify": {
+      "main": [
+        [
+          {
+            "node": "Action required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action required?": {
+      "main": [
+        [
+          {
+            "node": "Create or reconcile Trello task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already logged / skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Gmail": {
+      "main": [
+        [
+          {
+            "node": "List recent messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List recent messages": {
+      "main": [
+        [
+          {
+            "node": "Split message IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split message IDs": {
+      "main": [
+        [
+          {
+            "node": "Get full message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "9ed99039-26c6-4396-b676-cb9a384b6d74"
+}
